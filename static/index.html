@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mindly — Memory Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6EFE4;
+  --bg-deep:#EDE1CE;
+  --card:#FFFBF4;
+  --ink:#2A211B;
+  --muted:#6D5B4E;
+  --acc:#C4552D;
+  --acc-dark:#9E3E1C;
+  --gold:#E8A93B;
+  --gold-soft:#FFF3D6;
+  --ok:#2F7A4D;
+  --ok-bg:#E3F4E8;
+  --err:#B33E24;
+  --err-bg:#FDE6DF;
+  --border:#E3D5C1;
+  --shadow:0 12px 34px rgba(42,33,27,.10);
+  --shadow-lg:0 18px 44px rgba(42,33,27,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:20px/1.55 'Inter',system-ui,-apple-system,sans-serif;
+  position:relative;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Soft warm gradient blobs */
+.bg-blobs{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+.blob{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(70px);
+  opacity:.42;
+}
+.blob-1{
+  width:460px;height:460px;
+  top:-130px;left:-110px;
+  background:radial-gradient(circle, rgba(232,169,59,.55), rgba(232,169,59,0));
+}
+.blob-2{
+  width:520px;height:520px;
+  top:18%;right:-180px;
+  background:radial-gradient(circle, rgba(196,85,45,.28), rgba(196,85,45,0));
+}
+.blob-3{
+  width:440px;height:440px;
+  bottom:-140px;left:18%;
+  background:radial-gradient(circle, rgba(232,169,59,.35), rgba(232,169,59,0));
+}
+
+.app-shell{
+  position:relative;
+  z-index:1;
+  max-width:940px;
+  margin:0 auto;
+  padding:24px 20px 72px;
+}
+
+/* Header */
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+.brand-group{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+h1{
+  font:italic 700 54px/1 'Fraunces',Georgia,serif;
+  color:var(--acc);
+  margin:0;
+  letter-spacing:-.02em;
+}
+.greeting{
+  color:var(--muted);
+  font-size:20px;
+  font-weight:500;
+  margin:2px 0 0;
+}
+.level-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--card);
+  border:2px solid var(--gold);
+  border-radius:999px;
+  padding:10px 20px;
+  font-weight:600;
+  font-size:19px;
+  color:var(--ink);
+  box-shadow:0 6px 18px rgba(232,169,59,.2);
+}
+.level-stars{
+  color:var(--gold);
+  font-size:22px;
+  letter-spacing:2px;
+  line-height:1;
+}
+
+/* Tabs */
+nav{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:26px;
+}
+nav button{
+  font:600 20px 'Inter',sans-serif;
+  min-height:54px;
+  padding:12px 24px;
+  border-radius:999px;
+  border:2px solid var(--border);
+  background:rgba(255,251,244,.82);
+  color:var(--ink);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  transition:transform .16s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+nav button:hover{
+  transform:translateY(-2px);
+  border-color:var(--ink);
+  background:#fff;
+}
+nav button.on{
+  background:var(--ink);
+  color:var(--bg);
+  border-color:var(--ink);
+  box-shadow:0 8px 20px rgba(42,33,27,.18);
+}
+nav button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible{
+  outline:3px solid var(--gold);
+  outline-offset:3px;
+}
+
+/* Cards & Typography */
+.card{
+  background:var(--card);
+  border:1.5px solid rgba(227,213,193,.9);
+  border-radius:28px;
+  padding:30px;
+  box-shadow:var(--shadow);
+  margin-bottom:24px;
+  animation:fadeUp .28s ease;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+h2{
+  font:700 32px/1.2 'Fraunces',Georgia,serif;
+  margin:0 0 12px;
+  color:var(--ink);
+}
+h3{
+  font:700 24px/1.3 'Fraunces',Georgia,serif;
+  margin:0 0 10px;
+}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.hide{display:none !important}
+
+/* Inputs & Buttons */
+label{
+  display:block;
+  font-weight:600;
+  font-size:20px;
+  margin-bottom:14px;
+  color:var(--ink);
+}
+input,select,textarea{
+  font:inherit;
+  font-size:20px;
+  min-height:54px;
+  padding:12px 16px;
+  border:2px solid #CBB9A1;
+  border-radius:16px;
+  background:#fff;
+  color:var(--ink);
+  width:100%;
+  margin-top:6px;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--acc);
+  box-shadow:0 0 0 4px rgba(196,85,45,.12);
+}
+input[type="file"]{
+  padding:10px 12px;
+  background:var(--bg);
+  cursor:pointer;
+}
+
+.btn{
+  font:600 20px/1.2 'Inter',sans-serif;
+  min-height:54px;
+  padding:14px 26px;
+  border:0;
+  border-radius:16px;
+  background:var(--acc);
+  color:#fff;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  transition:transform .15s ease, background .18s ease, box-shadow .18s ease;
+  box-shadow:0 6px 16px rgba(196,85,45,.22);
+}
+.btn:hover{background:var(--acc-dark);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.alt{
+  background:var(--ink);
+  color:var(--bg);
+  box-shadow:0 6px 16px rgba(42,33,27,.18);
+}
+.btn.alt:hover{background:#3F3229}
+.btn.gold{
+  background:var(--gold);
+  color:var(--ink);
+  box-shadow:0 6px 16px rgba(232,169,59,.28);
+}
+.btn.gold:hover{background:#DFA02E}
+.btn.soft{
+  background:var(--bg-deep);
+  color:var(--ink);
+  box-shadow:none;
+}
+.btn.soft:hover{background:#E2D1B8}
+.btn.pill{border-radius:999px;padding:12px 24px}
+.btn.lg{font-size:24px;min-height:66px;padding:18px 36px;border-radius:20px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* Family Tab */
+.family-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.empty-state{
+  text-align:center;
+  padding:36px 24px;
+  background:linear-gradient(145deg, #FFF7E8, #F8ECDA);
+  border:2px dashed var(--gold);
+  border-radius:24px;
+  margin-bottom:24px;
+}
+.empty-state .empty-emoji{font-size:48px;display:block;margin-bottom:8px}
+.empty-state p{color:var(--muted);max-width:480px;margin:0 auto 20px}
+
+.people{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+  gap:24px;
+  margin-top:14px;
+}
+.polaroid{
+  background:#fff;
+  padding:12px 12px 18px;
+  border-radius:10px;
+  box-shadow:0 10px 26px rgba(42,33,27,.14);
+  border:1px solid rgba(42,33,27,.07);
+  position:relative;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.polaroid:nth-child(3n+1){transform:rotate(-1.6deg)}
+.polaroid:nth-child(3n+2){transform:rotate(1.4deg)}
+.polaroid:nth-child(3n){transform:rotate(-0.8deg)}
+.polaroid:hover{
+  transform:rotate(0deg) translateY(-4px);
+  box-shadow:var(--shadow-lg);
+}
+.polaroid img{
+  width:100%;
+  aspect-ratio:1 / 1;
+  object-fit:cover;
+  border-radius:6px;
+  display:block;
+  background:var(--bg);
+}
+.polaroid-caption{
+  padding-top:12px;
+  text-align:center;
+}
+.polaroid-name{
+  font:700 22px/1.2 'Fraunces',Georgia,serif;
+  color:var(--ink);
+}
+.polaroid-rel{
+  font-size:18px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.remove-btn{
+  position:absolute;
+  top:18px;
+  right:18px;
+  min-width:44px;
+  min-height:44px;
+  padding:0 12px;
+  border-radius:999px;
+  border:2px solid rgba(255,255,255,.9);
+  background:rgba(42,33,27,.78);
+  color:#fff;
+  font:600 18px 'Inter',sans-serif;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .15s ease, transform .15s ease;
+}
+.remove-btn:hover{background:var(--err);transform:scale(1.06)}
+
+/* Collapsible Add Form */
+details.add-card{
+  background:var(--card);
+  border:2px solid var(--border);
+  border-radius:24px;
+  margin-top:26px;
+  overflow:hidden;
+  box-shadow:0 6px 20px rgba(42,33,27,.06);
+}
+details.add-card summary{
+  list-style:none;
+  cursor:pointer;
+  padding:20px 26px;
+  font:700 22px 'Fraunces',Georgia,serif;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  user-select:none;
+  background:#FFF7EB;
+}
+details.add-card summary::-webkit-details-marker{display:none}
+details.add-card summary .chev{
+  font-family:'Inter',sans-serif;
+  font-size:20px;
+  transition:transform .2s ease;
+}
+details.add-card[open] summary .chev{transform:rotate(180deg)}
+.add-body{padding:22px 26px 26px;border-top:1.5px solid var(--border)}
+
+/* Play Tab */
+.play-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+.lang-wrap{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.lang-wrap label{margin:0;display:flex;align-items:center;gap:12px}
+.lang-wrap select{width:auto;min-width:170px;margin:0}
+.lvl-chip{
+  font-size:19px;
+  font-weight:600;
+  color:var(--muted);
+  background:var(--bg);
+  padding:8px 16px;
+  border-radius:999px;
+  border:1.5px solid var(--border);
+}
+
+.welcome-box{
+  text-align:center;
+  padding:42px 24px;
+  background:linear-gradient(155deg, #FFFDF8 0%, #F9EEDB 100%);
+  border:2px solid var(--border);
+  border-radius:26px;
+}
+.welcome-box .welcome-art{font-size:58px;margin-bottom:10px;display:block}
+.welcome-box h2{font-size:36px;margin-bottom:10px}
+.welcome-box p{color:var(--muted);max-width:520px;margin:0 auto 26px;font-size:21px}
+
+.game-stage{
+  position:relative;
+}
+.game-hero{
+  display:grid;
+  grid-template-columns:minmax(240px, 320px) 1fr;
+  gap:28px;
+  align-items:center;
+  margin-bottom:24px;
+}
+.play-polaroid{
+  background:#fff;
+  padding:14px 14px 20px;
+  border-radius:12px;
+  box-shadow:0 16px 36px rgba(42,33,27,.18);
+  transform:rotate(-2deg);
+  transition:transform .25s ease;
+}
+.play-polaroid .photo{
+  width:100%;
+  aspect-ratio:4 / 4;
+  max-height:340px;
+  object-fit:cover;
+  border-radius:6px;
+  display:block;
+  background:var(--bg);
+}
+.reveal-caption{
+  margin-top:14px;
+  text-align:center;
+  min-height:34px;
+  font:700 24px/1.25 'Fraunces',Georgia,serif;
+  color:var(--muted);
+  transition:color .25s ease;
+}
+.reveal-caption.revealed{
+  color:var(--acc);
+}
+
+.speech-bubble{
+  background:var(--ink);
+  color:#FFF9EF;
+  padding:28px 30px;
+  border-radius:26px;
+  position:relative;
+  box-shadow:0 14px 30px rgba(42,33,27,.22);
+}
+.speech-bubble::before{
+  content:"";
+  position:absolute;
+  left:-14px;
+  top:50%;
+  transform:translateY(-50%);
+  border-width:14px 16px 14px 0;
+  border-style:solid;
+  border-color:transparent var(--ink) transparent transparent;
+}
+.q{
+  font:700 32px/1.3 'Fraunces',Georgia,serif;
+  margin:0;
+  color:#FFF9EF;
+}
+
+.play-tools{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.answer-dock{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+  background:var(--bg);
+  padding:14px;
+  border-radius:22px;
+  border:2px solid var(--border);
+}
+.answer-dock input{
+  flex:1 1 160px;
+  min-width:0;
+  margin:0;
+  min-height:60px;
+  font-size:21px;
+}
+.mic-btn{
+  width:68px;
+  height:68px;
+  border-radius:50%;
+  border:0;
+  background:var(--acc);
+  color:#fff;
+  font-size:28px;
+  cursor:pointer;
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 0 0 rgba(196,85,45,.45);
+  animation:micPulse 2.4s infinite;
+  transition:transform .15s ease, background .15s ease;
+}
+.mic-btn:hover{transform:scale(1.06);background:var(--acc-dark)}
+.mic-btn.listening{
+  background:var(--ok);
+  animation:micListening 1s infinite;
+}
+@keyframes micPulse{
+  0%{box-shadow:0 0 0 0 rgba(196,85,45,.45)}
+  70%{box-shadow:0 0 0 14px rgba(196,85,45,0)}
+  100%{box-shadow:0 0 0 0 rgba(196,85,45,0)}
+}
+@keyframes micListening{
+  0%{box-shadow:0 0 0 0 rgba(47,122,77,.55)}
+  70%{box-shadow:0 0 0 18px rgba(47,122,77,0)}
+  100%{box-shadow:0 0 0 0 rgba(47,122,77,0)}
+}
+
+/* Feedback Card */
+.fb{
+  padding:20px 24px;
+  border-radius:20px;
+  margin-top:18px;
+  font-size:22px;
+  font-weight:500;
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  border:2px solid transparent;
+  animation:fadeUp .22s ease;
+}
+.fb.ok{background:var(--ok-bg);border-color:#8BC7A0;color:#1D5232}
+.fb.hint{background:var(--gold-soft);border-color:var(--gold);color:#66440A}
+.fb.err{background:var(--err-bg);border-color:#E7A290;color:#7A2411}
+.fb-icon{font-size:28px;line-height:1.2;flex:0 0 auto}
+
+/* Confetti */
+.confetti-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:50;
+  overflow:hidden;
+}
+.confetti-piece{
+  position:absolute;
+  width:11px;
+  height:16px;
+  border-radius:3px;
+  opacity:0;
+  animation:confettiFall 1.35s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot)) scale(.7)}
+}
+
+/* Caregiver Tab */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:16px;
+  margin:18px 0 24px;
+}
+.stat-card{
+  background:var(--bg);
+  border:2px solid var(--border);
+  border-radius:20px;
+  padding:20px;
+  text-align:center;
+}
+.stat-val{
+  font:700 38px/1.1 'Fraunces',Georgia,serif;
+  color:var(--ink);
+  margin-bottom:4px;
+}
+.stat-lbl{
+  font-size:18px;
+  color:var(--muted);
+  font-weight:500;
+}
+.chart-box{
+  background:var(--bg);
+  border:1.5px solid var(--border);
+  border-radius:20px;
+  padding:20px 22px;
+  margin-bottom:22px;
+}
+.bars{
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  height:150px;
+  margin:14px 0 6px;
+}
+.bars i{
+  flex:1;
+  min-width:12px;
+  border-radius:8px 8px 3px 3px;
+  background:var(--ok);
+  transition:height .3s ease;
+}
+.bars i.bad{background:var(--acc)}
+
+.person-acc-list{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-top:12px;
+}
+.person-acc-row{
+  display:grid;
+  grid-template-columns:160px 1fr 68px;
+  align-items:center;
+  gap:14px;
+}
+.person-acc-name{
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.acc-track{
+  height:16px;
+  background:var(--bg-deep);
+  border-radius:999px;
+  overflow:hidden;
+}
+.acc-fill{
+  height:100%;
+  background:var(--ok);
+  border-radius:999px;
+  transition:width .35s ease;
+}
+.acc-fill.low{background:var(--acc)}
+.acc-pct{
+  text-align:right;
+  font-weight:700;
+  font-size:19px;
+}
+
+.alert{
+  background:var(--err-bg);
+  border:2px solid #E7A290;
+  border-left:8px solid var(--acc);
+  padding:18px 20px;
+  border-radius:16px;
+  margin-bottom:18px;
+  color:#6E2210;
+  font-weight:500;
+}
+.disclaimer{
+  display:block;
+  color:var(--muted);
+  font-size:18px;
+  margin-top:8px;
+}
+
+/* Routine Reminders & Weekly Summary */
+.routine-banner{
+  background:linear-gradient(135deg, #FFF5DC, #FDE8C4);
+  border:2px solid var(--gold);
+  border-radius:22px;
+  padding:18px 22px;
+  margin-bottom:20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  box-shadow:0 10px 26px rgba(232,169,59,.24);
+  animation:fadeUp .25s ease;
+}
+.routine-banner-text{
+  font:700 22px/1.3 'Fraunces',Georgia,serif;
+  color:var(--ink);
+}
+.routine-box{
+  margin-top:26px;
+  padding:24px 26px;
+  background:var(--bg);
+  border:2px solid var(--border);
+  border-radius:24px;
+}
+.routine-form{
+  display:grid;
+  grid-template-columns:1fr 170px auto;
+  gap:12px;
+  align-items:end;
+  margin:14px 0 18px;
+}
+.routine-form label{margin:0;font-size:18px}
+.routine-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.routine-item{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:16px;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.routine-time{
+  display:inline-block;
+  background:var(--gold-soft);
+  border:1.5px solid var(--gold);
+  color:var(--ink);
+  font-weight:700;
+  font-size:17px;
+  padding:4px 12px;
+  border-radius:999px;
+  margin-right:10px;
+}
+.summary-box{
+  background:linear-gradient(155deg, #FFFDF8 0%, #F9EEDB 100%);
+  border:2px solid var(--gold);
+  border-radius:20px;
+  padding:20px 22px;
+  margin:16px 0 20px;
+  animation:fadeUp .25s ease;
+}
+.summary-box p{margin:0 0 8px;font-size:21px;line-height:1.55}
+.summary-note{font-size:17px;font-weight:600;color:var(--muted)}
+
+/* Mobile Responsive */
+@media (max-width:720px){
+  .app-shell{padding:18px 14px 56px}
+  h1{font-size:44px}
+  .card{padding:22px 18px;border-radius:22px}
+  .game-hero{grid-template-columns:1fr;gap:22px}
+  .play-polaroid{max-width:300px;margin:0 auto;width:100%}
+  .speech-bubble{padding:22px}
+  .speech-bubble::before{
+    left:50%;
+    top:-14px;
+    transform:translateX(-50%);
+    border-width:0 14px 16px 14px;
+    border-color:transparent transparent var(--ink) transparent;
+  }
+  .q{font-size:27px}
+  .stat-grid{grid-template-columns:1fr}
+  .person-acc-row{grid-template-columns:1fr 64px;gap:8px}
+  .person-acc-name{grid-column:1 / -1}
+  .routine-form{grid-template-columns:1fr}
+  .answer-dock .btn{width:100%}
+  nav button{flex:1 1 auto;justify-content:center;padding:12px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="bg-blobs" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+<div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+
+<div class="app-shell">
+  <header>
+    <div class="brand-group">
+      <h1>Mindly</h1>
+      <p class="greeting" id="greeting">Good morning, let's remember together</p>
+    </div>
+    <div class="level-pill" id="levelBadge" aria-live="polite">
+      <span class="level-stars" id="levelStars">★☆☆</span>
+      <span id="levelText">Level 1</span>
+    </div>
+  </header>
+
+  <nav aria-label="Main sections">
+    <button data-t="setup" class="on">👨‍👩‍👧‍👦 Family</button>
+    <button data-t="play">🎴 Play</button>
+    <button data-t="care">💛 Caregiver</button>
+  </nav>
+
+  <div id="routineBanner" class="routine-banner hide" role="status" aria-live="polite">
+    <div class="routine-banner-text" id="routineBannerText">⏰ Gentle reminder</div>
+    <div class="row">
+      <button class="btn gold pill" id="routineHearBtn" type="button">🔊 Hear again</button>
+      <button class="btn soft pill" id="routineDismissBtn" type="button">Dismiss</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- FAMILY TAB -->
+    <section id="setup" class="card">
+      <div class="family-top">
+        <div>
+          <h2>Family Album</h2>
+          <p class="muted" style="margin:0">Photos of the people they love, ready for gentle memory games.</p>
+        </div>
+        <button class="btn gold pill hide" id="demoTopBtn" type="button">✨ Load demo family</button>
+      </div>
+
+      <div id="emptyFamily" class="empty-state">
+        <span class="empty-emoji">🖼️</span>
+        <h3>Start with a few familiar faces</h3>
+        <p>Load our sample family of six portraits in one tap, or add your own family photos below.</p>
+        <button class="btn gold lg" id="demo" type="button">✨ Load demo family</button>
+      </div>
+
+      <div class="people" id="people"></div>
+
+      <details class="add-card" id="addDetails">
+        <summary>
+          <span>➕ Add someone they love</span>
+          <span class="chev" aria-hidden="true">▾</span>
+        </summary>
+        <div class="add-body">
+          <label>Photo
+            <input type="file" id="file" accept="image/*">
+          </label>
+          <label>Name
+            <input id="name" placeholder="Ravi">
+          </label>
+          <label>Relation to patient
+            <input id="rel" placeholder="son">
+          </label>
+          <label>A shared memory (optional)
+            <textarea id="note" rows="2" placeholder="We went to Charminar and ate biryani on Eid."></textarea>
+          </label>
+          <button class="btn" id="add" type="button">Save person</button>
+        </div>
+      </details>
+
+      <div class="routine-box">
+        <h3>⏰ Daily Routine Reminders</h3>
+        <p class="muted" style="margin:0 0 8px">Spoken aloud gently at the set time while this page is open.</p>
+        <div class="routine-form">
+          <label>Reminder
+            <input id="routineText" placeholder="Take BP tablet">
+          </label>
+          <label>Time
+            <input id="routineTime" type="time" value="08:00">
+          </label>
+          <button class="btn" id="addRoutine" type="button">Add reminder</button>
+        </div>
+        <div class="routine-list" id="routineList"></div>
+      </div>
+    </section>
+
+    <!-- PLAY TAB -->
+    <section id="play" class="card hide">
+      <div class="play-bar">
+        <div class="lang-wrap">
+          <label for="lang">Language
+            <select id="lang">
+              <option value="English|en-IN">English</option>
+              <option value="Hindi|hi-IN">Hindi</option>
+              <option value="Telugu|te-IN">Telugu</option>
+            </select>
+          </label>
+        </div>
+        <span class="lvl-chip" id="lvl">Level 1</span>
+      </div>
+
+      <div id="welcome" class="welcome-box">
+        <span class="welcome-art">🌻</span>
+        <h2>Ready for a gentle memory game?</h2>
+        <p>We'll look at a family photo together and share a warm memory. Take all the time you need.</p>
+        <button class="btn lg" id="start" type="button">Start a game</button>
+      </div>
+
+      <div id="game" class="game-stage hide">
+        <div class="game-hero">
+          <div class="play-polaroid">
+            <img id="pic" class="photo" alt="Family portrait">
+            <div class="reveal-caption" id="revealName">Who is this?</div>
+          </div>
+          <div class="speech-bubble">
+            <div class="q" id="qtext">Thinking…</div>
+          </div>
+        </div>
+
+        <div class="play-tools">
+          <button class="btn gold pill" id="hearBtn" type="button">🔊 Hear again</button>
+          <button class="btn soft pill" id="hintBtn" type="button">💡 Hint</button>
+        </div>
+
+        <div class="answer-dock">
+          <button class="mic-btn" id="mic" type="button" title="Speak your answer" aria-label="Speak your answer">🎤</button>
+          <input id="ans" placeholder="Say or type the answer">
+          <button class="btn" id="send" type="button">Check</button>
+        </div>
+
+        <div class="fb hide" id="fb" role="status" aria-live="polite"></div>
+
+        <div class="row" style="margin-top:18px">
+          <button class="btn alt lg hide" id="next" type="button">Next photo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAREGIVER TAB -->
+    <section id="care" class="card hide">
+      <h2>This week</h2>
+      <p class="muted" id="stats">No games played this week yet.</p>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statGames">0</div>
+          <div class="stat-lbl">Games played</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statPct">—</div>
+          <div class="stat-lbl">Remembered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statLevel">1 ★</div>
+          <div class="stat-lbl">Current level</div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Last 14 games</h3>
+        <div class="bars" id="bars"></div>
+        <small class="muted">Green bars = remembered gently · Terracotta = needed a reminder</small>
+      </div>
+
+      <div class="chart-box">
+        <h3>By family member</h3>
+        <div class="person-acc-list" id="personBars">
+          <p class="muted" style="margin:0">Play a few rounds to see per-person accuracy.</p>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn gold pill" id="summaryBtn" type="button">✨ Weekly summary</button>
+      </div>
+      <div id="summaryBox" class="summary-box hide"></div>
+
+      <div id="warn"></div>
+      <small class="disclaimer">Mindly supports caregivers. Not a diagnosis.</small>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const J = k => { try { return JSON.parse(localStorage[k] || "[]"); } catch { return []; } };
+let people = J("sm_people"), hist = J("sm_hist"), routines = J("sm_routines"), level = +localStorage.sm_level || 1, cur = null, streak = 0, miss = 0, lastRoutineMsg = "";
+
+const save = () => {
+  localStorage.sm_people = JSON.stringify(people);
+  localStorage.sm_hist = JSON.stringify(hist);
+  localStorage.sm_routines = JSON.stringify(routines);
+  localStorage.sm_level = level;
+  updateHeaderLevel();
+};
+
+function setGreeting() {
+  const hr = new Date().getHours();
+  const part = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  $("greeting").textContent = `${part}, let's remember together`;
+}
+
+function updateHeaderLevel() {
+  const stars = "★".repeat(level) + "☆".repeat(Math.max(0, 3 - level));
+  $("levelStars").textContent = stars;
+  $("levelText").textContent = `Level ${level}`;
+  $("lvl").textContent = `${stars} Level ${level}`;
+}
+
+setGreeting();
+updateHeaderLevel();
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x == b));
+  ["setup", "play", "care"].forEach(t => $(t).classList.toggle("hide", t != b.dataset.t));
+  if (b.dataset.t == "care") care();
+});
+
+const lang = () => $("lang").value.split("|");
+
+function resize(file) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = im.width * s;
+      c.height = im.height * s;
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL("image/jpeg", .8));
+    };
+    im.src = URL.createObjectURL(file);
+  });
+}
+
+function draw() {
+  const p = $("people");
+  p.innerHTML = "";
+  const empty = people.length === 0;
+  $("emptyFamily").classList.toggle("hide", !empty);
+  $("demoTopBtn").classList.toggle("hide", empty);
+
+  people.forEach((x, idx) => {
+    const card = document.createElement("div");
+    card.className = "polaroid";
+
+    const rm = document.createElement("button");
+    rm.className = "remove-btn";
+    rm.type = "button";
+    rm.textContent = "×";
+    rm.title = `Remove ${x.name}`;
+    rm.setAttribute("aria-label", `Remove ${x.name}`);
+    rm.onclick = () => {
+      people.splice(idx, 1);
+      save();
+      draw();
+    };
+
+    const i = new Image();
+    i.src = x.img;
+    i.alt = `${x.name}, ${x.relation}`;
+
+    const cap = document.createElement("div");
+    cap.className = "polaroid-caption";
+    const nm = document.createElement("div");
+    nm.className = "polaroid-name";
+    nm.textContent = x.name;
+    const rl = document.createElement("div");
+    rl.className = "polaroid-rel";
+    rl.textContent = x.relation;
+    cap.append(nm, rl);
+
+    card.append(rm, i, cap);
+    p.append(card);
+  });
+}
+
+$("add").onclick = async () => {
+  const f = $("file").files[0];
+  if (!f || !$("name").value.trim() || !$("rel").value.trim()) {
+    return alert("Add a photo, name and relation.");
+  }
+  people.push({
+    name: $("name").value.trim(),
+    relation: $("rel").value.trim(),
+    note: $("note").value.trim(),
+    img: await resize(f)
+  });
+  save();
+  draw();
+  ["file", "name", "rel", "note"].forEach(i => $(i).value = "");
+  $("addDetails").open = false;
+};
+
+function say(t) {
+  if (!window.speechSynthesis || !t) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = lang()[1];
+  u.rate = .85;
+  speechSynthesis.speak(u);
+}
+
+async function post(u, b) {
+  const r = await fetch(u, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(b)
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+function showFeedback(type, emoji, text) {
+  const fb = $("fb");
+  fb.className = `fb ${type}`;
+  fb.innerHTML = "";
+  const ic = document.createElement("span");
+  ic.className = "fb-icon";
+  ic.textContent = emoji;
+  const msg = document.createElement("span");
+  msg.textContent = text;
+  fb.append(ic, msg);
+  fb.classList.remove("hide");
+}
+
+function burstConfetti() {
+  const layer = $("confetti");
+  layer.innerHTML = "";
+  const colors = ["#E8A93B", "#C4552D", "#2F7A4D", "#F4D06F", "#E07A5F"];
+  const cx = window.innerWidth * 0.5;
+  const cy = window.innerHeight * 0.42;
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti-piece";
+    const angle = (Math.PI * 2 * i) / 28 + (Math.random() * .4 - .2);
+    const dist = 110 + Math.random() * 190;
+    piece.style.left = cx + "px";
+    piece.style.top = cy + "px";
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+    piece.style.setProperty("--dy", `${Math.sin(angle) * dist + 140}px`);
+    piece.style.setProperty("--rot", `${Math.round(Math.random() * 540 - 270)}deg`);
+    layer.appendChild(piece);
+  }
+  setTimeout(() => { layer.innerHTML = ""; }, 1450);
+}
+
+async function startGame() {
+  if (!people.length) return alert("Add at least one person first.");
+  cur = { p: people[Math.floor(Math.random() * people.length)] };
+  updateHeaderLevel();
+  $("welcome").classList.add("hide");
+  $("game").classList.remove("hide");
+  $("fb").classList.add("hide");
+  $("next").classList.add("hide");
+  $("ans").value = "";
+  $("pic").src = cur.p.img;
+  $("revealName").textContent = "Who is this?";
+  $("revealName").classList.remove("revealed");
+  $("qtext").textContent = "Thinking…";
+  try {
+    const q = await post("/api/question", {
+      image_b64: cur.p.img.split(",")[1],
+      name: cur.p.name,
+      relation: cur.p.relation,
+      note: cur.p.note,
+      level,
+      language: lang()[0]
+    });
+    Object.assign(cur, q);
+    $("qtext").textContent = q.question;
+    say(q.question);
+  } catch (e) {
+    $("qtext").textContent = "Could not reach Gemini. Check the API key.";
+  }
+}
+
+$("start").onclick = startGame;
+$("next").onclick = startGame;
+$("hearBtn").onclick = () => cur && cur.question && say(cur.question);
+$("hintBtn").onclick = () => {
+  if (!cur || !cur.hint) return;
+  showFeedback("hint", "💡", "Hint: " + cur.hint);
+  say(cur.hint);
+};
+
+$("send").onclick = async () => {
+  if (!$("ans").value.trim() || !cur || !cur.question) return;
+  try {
+    const r = await post("/api/check", {
+      question: cur.question,
+      expected: cur.expected,
+      answer: $("ans").value.trim(),
+      language: lang()[0]
+    });
+    if (r.correct) {
+      showFeedback("ok", "🌟", r.feedback);
+      burstConfetti();
+    } else {
+      showFeedback("err", "💛", r.feedback);
+    }
+    $("revealName").textContent = `${cur.p.name} · ${cur.p.relation}`;
+    $("revealName").classList.add("revealed");
+    say(r.feedback);
+    $("next").classList.remove("hide");
+    hist.push({ t: Date.now(), ok: !!r.correct, level, name: cur.p.name });
+    if (r.correct) {
+      streak++;
+      miss = 0;
+      if (streak >= 3 && level < 3) { level++; streak = 0; }
+    } else {
+      miss++;
+      streak = 0;
+      if (miss >= 2 && level > 1) { level--; miss = 0; }
+    }
+    save();
+  } catch (e) {
+    showFeedback("err", "⚠️", "Could not check the answer right now. Please try again.");
+  }
+};
+
+$("ans").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("send").click();
+});
+
+$("mic").onclick = () => {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return alert("Voice input needs Chrome.");
+  const r = new R();
+  r.lang = lang()[1];
+  $("mic").classList.add("listening");
+  r.onresult = e => { $("ans").value = e.results[0][0].transcript; };
+  r.onend = () => { $("mic").classList.remove("listening"); };
+  r.onerror = () => { $("mic").classList.remove("listening"); };
+  r.start();
+};
+
+function care() {
+  const w = hist.filter(h => h.t > Date.now() - 7 * 864e5);
+  const n = w.length, ok = w.filter(h => h.ok).length;
+  const pct = n ? Math.round(100 * ok / n) : null;
+
+  $("stats").textContent = n ? `${n} games this week, ${pct}% remembered` : "No games played this week yet.";
+  $("statGames").textContent = n;
+  $("statPct").textContent = pct !== null ? `${pct}%` : "—";
+  $("statLevel").textContent = `${level} ★`;
+
+  const recent = hist.slice(-14);
+  $("bars").innerHTML = recent.length
+    ? recent.map(h => `<i class="${h.ok ? "" : "bad"}" style="height:${h.ok ? 100 : 40}%" title="${h.ok ? "Remembered" : "Needed reminder"}"></i>`).join("")
+    : `<p class="muted" style="margin:auto">Play a game to see recent history.</p>`;
+
+  const byPerson = {};
+  w.forEach(h => {
+    if (!h.name) return;
+    if (!byPerson[h.name]) byPerson[h.name] = { total: 0, ok: 0 };
+    byPerson[h.name].total++;
+    if (h.ok) byPerson[h.name].ok++;
+  });
+  const entries = Object.entries(byPerson);
+  const pb = $("personBars");
+  if (!entries.length) {
+    pb.innerHTML = `<p class="muted" style="margin:0">Play a few rounds to see per-person accuracy.</p>`;
+  } else {
+    pb.innerHTML = entries.map(([name, s]) => {
+      const p = Math.round(100 * s.ok / s.total);
+      return `<div class="person-acc-row">
+        <div class="person-acc-name">${name}</div>
+        <div class="acc-track"><div class="acc-fill ${p < 50 ? "low" : ""}" style="width:${p}%"></div></div>
+        <div class="acc-pct">${p}%</div>
+      </div>`;
+    }).join("");
+  }
+
+  $("warn").innerHTML = n >= 5 && ok / n < .5
+    ? '<div class="alert">Scores have dipped this week. Consider mentioning it to their doctor. Not a diagnosis.</div>'
+    : "";
+}
+
+const DEMO = [
+  ["amma", "Amma", "mother", "Amma made sweets every Diwali and we lit diyas together."],
+  ["ravi", "Ravi", "son", "Ravi drove us to Charminar and we ate biryani on Eid."],
+  ["priya", "Priya", "daughter", "Priya sang bhajans with Amma every evening."],
+  ["arjun", "Arjun", "grandson", "Arjun loves flying kites on Sankranti."],
+  ["lakshmi", "Lakshmi", "sister", "Lakshmi and Amma grew up in the same village."],
+  ["ramesh", "Ramesh", "old friend", "Ramesh played carrom with us every Sunday."]
+];
+
+async function loadDemoFamily() {
+  for (const [f, n, r, note] of DEMO) {
+    if (people.some(p => p.name == n)) continue;
+    const b = await (await fetch("demo/" + f + ".jpg")).blob();
+    people.push({ name: n, relation: r, note, img: await resize(b) });
+  }
+  save();
+  draw();
+}
+
+$("demo").onclick = loadDemoFamily;
+$("demoTopBtn").onclick = loadDemoFamily;
+
+function formatTime(hhmm) {
+  const [hStr, mStr] = (hhmm || "08:00").split(":");
+  const h = +hStr, ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${mStr} ${ampm}`;
+}
+
+function triggerRoutine(text) {
+  lastRoutineMsg = `Gentle reminder: ${text}`;
+  $("routineBannerText").textContent = `⏰ ${text}`;
+  $("routineBanner").classList.remove("hide");
+  say(lastRoutineMsg);
+}
+
+function renderRoutines() {
+  const list = $("routineList");
+  list.innerHTML = "";
+  if (!routines.length) {
+    list.innerHTML = `<p class="muted" style="margin:0">No daily reminders yet.</p>`;
+    return;
+  }
+  routines.forEach((r, idx) => {
+    const row = document.createElement("div");
+    row.className = "routine-item";
+
+    const info = document.createElement("div");
+    const badge = document.createElement("span");
+    badge.className = "routine-time";
+    badge.textContent = formatTime(r.time);
+    const txt = document.createElement("strong");
+    txt.textContent = r.text;
+    info.append(badge, txt);
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+
+    const testBtn = document.createElement("button");
+    testBtn.className = "btn soft pill";
+    testBtn.type = "button";
+    testBtn.textContent = "🔊 Test";
+    testBtn.onclick = () => triggerRoutine(r.text);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn soft pill";
+    delBtn.type = "button";
+    delBtn.textContent = "×";
+    delBtn.title = `Remove ${r.text}`;
+    delBtn.setAttribute("aria-label", `Remove ${r.text}`);
+    delBtn.onclick = () => {
+      routines.splice(idx, 1);
+      save();
+      renderRoutines();
+    };
+
+    actions.append(testBtn, delBtn);
+    row.append(info, actions);
+    list.append(row);
+  });
+}
+
+$("addRoutine").onclick = () => {
+  const text = $("routineText").value.trim();
+  const time = $("routineTime").value;
+  if (!text || !time) return alert("Enter a reminder and a time.");
+  routines.push({ text, time, lastSpoken: "" });
+  save();
+  renderRoutines();
+  $("routineText").value = "";
+};
+
+$("routineHearBtn").onclick = () => lastRoutineMsg && say(lastRoutineMsg);
+$("routineDismissBtn").onclick = () => $("routineBanner").classList.add("hide");
+
+function checkRoutines() {
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  let changed = false;
+  routines.forEach(r => {
+    if (r.time === hhmm && r.lastSpoken !== today) {
+      r.lastSpoken = today;
+      changed = true;
+      triggerRoutine(r.text);
+    }
+  });
+  if (changed) save();
+}
+
+$("summaryBtn").onclick = async () => {
+  const w = hist.filter(h => h.t > Date.now() - 7 * 864e5);
+  const byPerson = {};
+  w.forEach(h => {
+    if (!h.name) return;
+    if (!byPerson[h.name]) byPerson[h.name] = { name: h.name, total: 0, ok: 0 };
+    byPerson[h.name].total++;
+    if (h.ok) byPerson[h.name].ok++;
+  });
+  const box = $("summaryBox");
+  box.innerHTML = `<p class="muted" style="margin:0">Writing a gentle summary…</p>`;
+  box.classList.remove("hide");
+  try {
+    const res = await post("/api/summary", {
+      games: w.length,
+      remembered: w.filter(h => h.ok).length,
+      level,
+      per_person: Object.values(byPerson),
+      language: lang()[0]
+    });
+    box.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = res.summary;
+    const note = document.createElement("div");
+    note.className = "summary-note";
+    note.textContent = "Note: This summary is for family support only and is not a diagnosis.";
+    box.append(p, note);
+  } catch (e) {
+    box.innerHTML = `<p style="margin:0">Could not generate the weekly summary right now. Please try again.</p>`;
+  }
+};
+
+draw();
+renderRoutines();
+checkRoutines();
+setInterval(checkRoutines, 10000);
+</script>
+</body>
+</html>
